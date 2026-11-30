@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Resonance: Spicetify Web Bridge",
+  "short_name": "Resonance",
+  "version": "1.5.0",
+  "description": "Spicetify themes, extensions and snippets for the Resonance Spotify web player. Powered by the MIT-licensed Spectra engine.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://open.spotify.com/*",
+    "https://raw.githubusercontent.com/*",
+    "https://api.github.com/*",
+    "https://cdn.jsdelivr.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Spectra",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "dashboard/index.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "runtime/spectra-runtime.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "shared/core.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqhn7aFGJYjFzrCMXVvF1H+7f95AUi3hDxaDMfib6o+fDz2ouRzvIftPGao+ZONQ+DhC9uHLPQ35JB6nVAcqKbMr80ehtYgE6Q/WXVNDeKd0v2641BwCOeP1pEoDAAIgbIk3VWipExz3sbiRl81E3kBp6dYo2am5AOKCKpWwo6ap532ijLq4ibf4x6W33EHJBkVInf0IzN2qQdbBjoxLH2qw6nbukWl4Mj0Lzf69bJBxSN3xsgjvTLd7NYiN86obtMZ15f+jn0yJfU+NoRYsxlNZULjj7UmTTvhYZ1NEtg+0bS2xFgTRHyut1Ks0ciEzR1yqNTNSpG7+DJYZAid4OCQIDAQAB"
+}

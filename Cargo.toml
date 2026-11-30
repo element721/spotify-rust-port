@@ -1,9 +1,9 @@
 [package]
 name = "spotify-rust-port"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
-description = "A native Rust music desktop with Spotify Premium playback and sandboxed plugins"
+description = "A Rust music desktop with Spotify Free web playback, Spicetify compatibility, and native audio"
 license = "MIT"
 repository = "https://github.com/element721/spotify-rust-port"
 

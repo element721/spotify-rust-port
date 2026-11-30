@@ -3,7 +3,7 @@ use crate::{
     model::{Collection, Playback, Repeat, SearchResults, Track, time_label},
     player::{Command, Event, Worker},
     plugins::{self, PluginHost},
-    updates,
+    updates, web_player,
 };
 use eframe::egui::{self, Color32, RichText, Vec2};
 use std::{
@@ -14,6 +14,7 @@ use std::{
 #[derive(Clone, PartialEq)]
 enum Page {
     Home,
+    WebPlayer,
     Search,
     Liked,
     Local,
@@ -113,6 +114,7 @@ impl MusicApp {
                 Ok("plugins") => Page::Plugins,
                 Ok("settings") => Page::Settings,
                 Ok("local") => Page::Local,
+                Ok("web") => Page::WebPlayer,
                 _ => Page::Home,
             };
         }
@@ -194,6 +196,10 @@ impl MusicApp {
     }
     fn search(&mut self) {
         if self.search.trim().is_empty() {
+            return;
+        }
+        if self.user.is_none() || self.page == Page::WebPlayer {
+            self.open_web(web_player::Destination::Search(self.search.trim().into()));
             return;
         }
         self.search_id += 1;
@@ -357,6 +363,7 @@ impl MusicApp {
                 ui.add_space(30.0);
                 for (page, label) in [
                     (Page::Home, "Home"),
+                    (Page::WebPlayer, "Spotify Free"),
                     (Page::Search, "Search"),
                     (Page::Liked, "Liked songs"),
                     (Page::Local, "Local files"),
@@ -569,7 +576,7 @@ impl MusicApp {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .button(self.user.as_deref().unwrap_or("Connect Spotify"))
+                    .button(self.user.as_deref().unwrap_or("Native sign-in"))
                     .clicked()
                 {
                     self.page = Page::Settings;
@@ -636,7 +643,7 @@ impl MusicApp {
                     if ui
                         .add(
                             egui::Button::new(
-                                RichText::new("Open your music")
+                                RichText::new("Open Spotify Free")
                                     .color(Color32::BLACK)
                                     .strong(),
                             )
@@ -644,21 +651,10 @@ impl MusicApp {
                         )
                         .clicked()
                     {
-                        self.add_folder();
+                        self.page = Page::WebPlayer;
                     }
-                    if ui
-                        .button(if self.user.is_some() {
-                            "Explore your library"
-                        } else {
-                            "Connect Spotify"
-                        })
-                        .clicked()
-                    {
-                        if self.user.is_some() {
-                            self.navigate(Page::Liked);
-                        } else {
-                            self.page = Page::Settings;
-                        }
+                    if ui.button("Open local music").clicked() {
+                        self.add_folder();
                     }
                 });
                 ui.add_space(8.0);
@@ -677,7 +673,12 @@ impl MusicApp {
         ui.add_space(6.0);
         ui.columns(3, |columns| {
             for (i, title, description, page) in [
-                (0, "Liked songs", "Every track worth keeping", Page::Liked),
+                (
+                    0,
+                    "Spotify Free",
+                    "The web player, with Spicetify",
+                    Page::WebPlayer,
+                ),
                 (
                     1,
                     "Local files",
@@ -922,8 +923,24 @@ impl MusicApp {
     fn plugins(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         ui.heading("Make it yours");
         ui.label(RichText::new("Your colours. Your listening rules.").weak());
+        ui.add_space(12.0);
+        egui::Frame::new()
+            .fill(self.palette[2])
+            .corner_radius(10.0)
+            .inner_margin(18.0)
+            .show(ui, |ui| {
+                ui.label(
+                    RichText::new("Spicetify themes & JavaScript extensions")
+                        .size(20.0)
+                        .strong(),
+                );
+                ui.label("Use the bundled marketplace and editors in Spotify Free mode.");
+                if ui.button("Open Spicetify dashboard").clicked() {
+                    self.open_web(web_player::Destination::Dashboard);
+                }
+            });
         ui.add_space(18.0);
-        ui.label(RichText::new("Appearance").size(21.0).strong());
+        ui.label(RichText::new("Native app appearance").size(21.0).strong());
         let mut themes = vec!["Emerald".to_string(), "Violet".into()];
         themes.extend(
             self.host
@@ -946,7 +963,7 @@ impl MusicApp {
         });
         ui.add_space(18.0);
         ui.label("Spicetify colour.ini");
-        ui.label(RichText::new("Import a colour scheme. CSS layouts and JavaScript extensions require a native port.").small().weak());
+        ui.label(RichText::new("Import colours for the native interface. Full CSS themes and JavaScript extensions run in Spotify Free mode.").small().weak());
         ui.horizontal(|ui| {
             ui.label("Scheme");
             ui.text_edit_singleline(&mut self.config.color_scheme);
@@ -962,7 +979,11 @@ impl MusicApp {
             }
         });
         ui.add_space(24.0);
-        ui.label(RichText::new("Listening plugins").size(21.0).strong());
+        ui.label(
+            RichText::new("Native listening plugins")
+                .size(21.0)
+                .strong(),
+        );
         let mut changed = false;
         for plugin in &mut self.host.plugins {
             if plugin.ast.is_none() {
@@ -1014,11 +1035,99 @@ impl MusicApp {
             ui.colored_label(Color32::LIGHT_RED, error);
         }
     }
+    fn open_web(&mut self, destination: web_player::Destination) {
+        match web_player::launch(&self.config.web_browser, destination) {
+            Ok(browser) => {
+                self.status = Some((
+                    format!(
+                        "Opened in {}. Sign in to Spotify in the player window.",
+                        web_player::browser_name(&browser)
+                    ),
+                    false,
+                ))
+            }
+            Err(error) => {
+                self.status = Some((format!("{error:#}"), true));
+                self.page = Page::WebPlayer;
+            }
+        }
+    }
+    fn web_player_page(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Spotify Free + Spicetify");
+        ui.label(
+            RichText::new("The official web player, with community themes and extensions.")
+                .size(18.0)
+                .weak(),
+        );
+        ui.add_space(22.0);
+        egui::Frame::new().fill(self.palette[2]).corner_radius(14.0).inner_margin(24.0).show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.label(RichText::new("No Premium or developer app needed").size(24.0).strong().color(self.palette[0]));
+            ui.add_space(8.0);
+            ui.label("Sign in with a Spotify Free or Premium account in the player window. Playback uses Spotify’s own browser player.");
+            ui.label("Free accounts keep Spotify’s ads and playback restrictions. Native playback and its queue remain separate.");
+            ui.add_space(16.0);
+            ui.horizontal_wrapped(|ui| {
+                if ui.add(egui::Button::new(RichText::new("Open Spotify player").strong().color(Color32::BLACK)).fill(self.palette[0])).clicked() { self.open_web(web_player::Destination::Player); }
+                if ui.button("Themes & extensions").clicked() { self.open_web(web_player::Destination::Dashboard); }
+            });
+        });
+        ui.add_space(22.0);
+        ui.label(RichText::new("Spicetify compatibility").size(22.0).strong());
+        ui.label("Install community JavaScript extensions, CSS themes, colour schemes, and snippets from the bundled dashboard. Changes apply to the web player.");
+        ui.label("Full custom apps and Spotify-desktop-only endpoints are not supported by this browser engine.");
+        ui.add_space(12.0);
+        ui.hyperlink_to(
+            "Powered by the MIT-licensed Spectra engine",
+            "https://github.com/yooblueyyy/spectra-spotify",
+        );
+        ui.add_space(22.0);
+        ui.label(RichText::new("Browser").size(22.0).strong());
+        match web_player::find_browser(&self.config.web_browser) {
+            Ok(path) => {
+                ui.label(format!("Ready: {}", web_player::browser_name(&path)));
+            }
+            Err(error) => {
+                ui.label(error.to_string());
+            }
+        }
+        ui.label(RichText::new("Microsoft Edge or Brave runs a separate player profile. Your personal browser profile is not used.").small().weak());
+        ui.add(
+            egui::TextEdit::singleline(&mut self.config.web_browser)
+                .desired_width(520.0)
+                .hint_text("Auto-detect, or enter the Edge / Brave executable path"),
+        );
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Choose browser").clicked()
+                && let Some(path) = rfd::FileDialog::new()
+                    .set_title("Choose Microsoft Edge or Brave")
+                    .pick_file()
+            {
+                self.config.web_browser = path.to_string_lossy().into_owned();
+                self.save();
+            }
+            if ui.button("Save browser choice").clicked() {
+                self.save();
+            }
+            if ui.button("Open bundled extension folder").clicked() {
+                match web_player::prepare().and_then(|p| open::that(p).map_err(Into::into)) {
+                    Ok(()) => {}
+                    Err(e) => self.status = Some((e.to_string(), true)),
+                }
+            }
+        });
+        ui.add_space(12.0);
+        ui.label(RichText::new("Close all player windows before installing a new app version so the bundled extension can reload.").small().weak());
+    }
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
         ui.add_space(20.0);
-        ui.label(RichText::new("Spotify account").size(22.0).strong());
-        ui.label("Spotify Premium is required for streaming. Local files work without an account.");
+        ui.label(
+            RichText::new("Native Spotify account (optional)")
+                .size(22.0)
+                .strong(),
+        );
+        ui.label("Native Spotify streaming needs Premium. Spotify Free mode uses the web player and needs no developer Client ID.");
         ui.hyperlink_to(
             "Create a Spotify developer app",
             "https://developer.spotify.com/dashboard",
@@ -1159,6 +1268,7 @@ impl eframe::App for MusicApp {
                     .auto_shrink([false, false])
                     .show(ui, |ui| match self.page.clone() {
                         Page::Home => self.home(ui),
+                        Page::WebPlayer => self.web_player_page(ui),
                         Page::Search => {
                             ui.heading(if self.search.is_empty() {
                                 "Find your next favourite".into()

@@ -1,47 +1,66 @@
 Built by Olivia
 
-# Validation · 30 November 2026
+# Validation · 30 November 2026 · v0.2.0
 
 Verified locally on Windows x86_64 with Rust 1.100.1 and LLVM MinGW.
 
 | Check | Result |
 | --- | --- |
-| Formatting (`cargo fmt --all -- --check`) | Passed |
-| All targets and features (`cargo clippy --locked --all-targets --all-features -- -D warnings`) | Passed |
-| Unit tests | 7 passed |
-| Local library scanning and duplicate-path test | Passed |
-| Native audio device smoke test | Passed, silent audio |
+| Formatting | Passed |
+| Strict Clippy, all targets and features | Passed |
+| Rust unit tests | 11 passed |
+| Local scanning and deduplication | Passed |
+| Native audio smoke test | Passed separately on a real output device, silent audio |
+| Spicetify JavaScript compatibility checks | 7 passed |
 | Optimized Windows release build | Passed |
-| Actual native home, plugins, and settings windows | Rendered and visually inspected at 1280×820 |
-| Runtime dependencies | Windows system libraries only; no Rust/LLVM runtime required |
+| Native home, plugins, settings, and Free-mode screens | Rendered and visually inspected at 1280×820 |
+| Bundled dashboard in installed Edge 158 | Loaded real extension page, rendered catalogue, inspected screenshot |
+| Signed-out Spotify web player with bundled extension | Real Spotify page loaded; Spectra markup and styles injected |
+| Isolated browser test profile | Only the bundled non-component extension registered |
 
-The audio test exercised play, pause, a seek while paused, resume, next, queue
-completion, and restarting playback after queue completion. The automated tests
-also exercised forged OAuth callbacks, incomplete catalog data, repeated queue
-boundaries, imported Spicetify colours, plugin path traversal, runaway script
-limits, semantic versions, and digest validation.
+The Rust checks cover OAuth callback validation, unavailable catalog entries,
+queue/repeat boundaries, native script limits, palette import, update digests,
+embedded extension assets, stable destination arguments, search URL encoding,
+path handling, repeat extraction, and preservation of unrelated app data.
+The audio test exercises play, pause, seek while paused, resume, next, queue
+completion, and replay after completion.
+
+The JavaScript checks cover unchanged community extension code, CSS variables,
+exclusion of marketplace credentials from page payloads, disabled/blocked
+extensions, fixed extension identity, syntax of every bundled script, disabled
+automatic server-script injection, and no unsolicited first-install tabs.
+
+## Browser correction
+
+An early visible Edge test imported existing browser extensions into its
+new test profile, including a VPN. Those disposable profiles were removed.
+The corrected launcher permits only the bundled extension, disables default-app
+installation and browser sync, and retains the address bar. A fresh isolated
+Edge test registered only the bundled non-component extension. The app includes
+no VPN, proxy software, browser installer, or unrelated extension downloader.
+Your personal browser profile is not edited.
+
+The dashboard and signed-out Spotify page were verified using Edge's headless
+rendering. Native browser automation could not reliably determine the extension
+page URL, so no interactive browser-automation pass is claimed. Account sign-in,
+protected Spotify audio, and community extensions needing an authenticated
+account remain unverified in this session.
 
 ## Integration limits
 
-Live Spotify browser authorization, Premium audio streaming, and account-specific
-Web API operations have not been tested against an account in this session.
-Librespot's upstream account/key-delivery restrictions still apply.
+Native Premium streaming and account-specific Spotify API operations have not
+been exercised against a live account. Librespot account/key-delivery limits apply.
+Free web playback retains Spotify's ads and account restrictions. Full custom
+Spicetify apps and desktop-only APIs are outside the bundled web engine's scope.
 
-End-to-end update download/replacement has not been exercised against a published
-release. A published release and an authorized read token are required for private
-updates. Repository access has now been authorized for the publishing connection.
-
-The Linux and macOS build workflows run in
-[GitHub Actions](https://github.com/element721/spotify-rust-port/actions); consult
-the latest run for their results. They have not been run locally. The
-Windows delivery is an unsigned portable executable. Existing Spicetify web
-extensions require porting; native Rhai hooks and colour.ini palettes are supported.
-
-No Spotify Free ad removal or account entitlement bypass is implemented. Local
-music contains no ads, and Spotify streaming requires Premium.
+End-to-end automatic update download/replacement has not been exercised against
+a published release. Private updates need an authorized read token on each
+installation. The executable is unsigned. Linux and macOS are checked by
+[GitHub Actions](https://github.com/element721/spotify-rust-port/actions), not locally.
 
 ## Inspected screens
 
 - [Home](screenshots/home.png)
 - [Plugins and themes](screenshots/plugins.png)
 - [Settings](screenshots/settings.png)
+- [Spotify Free and Spicetify](screenshots/web.png)

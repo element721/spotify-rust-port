@@ -31,6 +31,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libdbus-1-dev libxkbcommon-dev libwayland-dev libudev-dev
       - uses: Swatinem/rust-cache@v2
+      - run: node --test tests/spicetify_web.cjs
       - run: cargo test --locked
       - name: Check tag matches app version
         if: startsWith(github.ref, 'refs/tags/')

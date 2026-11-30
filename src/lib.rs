@@ -7,5 +7,6 @@ pub mod model;
 pub mod player;
 pub mod plugins;
 pub mod updates;
+pub mod web_player;
 
 mod service;

@@ -18,6 +18,7 @@ pub struct Config {
     pub enabled_plugins: Vec<String>,
     pub spicetify_colors: String,
     pub color_scheme: String,
+    pub web_browser: String,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -30,6 +31,7 @@ impl Default for Config {
             enabled_plugins: vec![],
             spicetify_colors: String::new(),
             color_scheme: "Base".into(),
+            web_browser: String::new(),
         }
     }
 }

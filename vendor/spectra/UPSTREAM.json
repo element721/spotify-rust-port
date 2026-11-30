@@ -1,0 +1,90 @@
+{
+  "repository": "https://github.com/yooblueyyy/spectra-spotify",
+  "commit": "c996e663703c4e4f8d541da1999e0a1c56118ede",
+  "license": "MIT",
+  "archive_sha256": "3c550f22cdc409e31e89ef65de30dd969ef34c95857a2d07962093dae6686bd4",
+  "original_files": [
+    {
+      "path": "LICENSE",
+      "sha256": "4a0da3b95c2ca5e643ceda9d521d043ca7b72e1691eee2c317f29c1ad615ddab"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3c2a58c172be283709ee64e9ea4bf6e892dd0f3565fdbbe16b15e743321d66f9"
+    },
+    {
+      "path": "extension/background.js",
+      "sha256": "868b1671db8b942609b28db7b02d0d9cfc94ce79d6b1e6b0c591760a6d5efcdc"
+    },
+    {
+      "path": "extension/bridge.js",
+      "sha256": "a6db63d305cc6c5b887bae1be690032ff100aeba5f236a349848d3a3a7ee48ae"
+    },
+    {
+      "path": "extension/dashboard/creator.js",
+      "sha256": "11defd56dcd75f87e61e2458cd3b31ca1281c68fd2357cf02277250111ad6224"
+    },
+    {
+      "path": "extension/dashboard/dashboard.css",
+      "sha256": "f6b1ee3af8dee6af03f103b30c7e50dd5aca44ad594c7c0f43c9d757c2a8ef1b"
+    },
+    {
+      "path": "extension/dashboard/dashboard.js",
+      "sha256": "87fcc52030ae8c4fa5a5268d9b5dd4560bb60ba521b55c2acefeebb4cfa7c83e"
+    },
+    {
+      "path": "extension/dashboard/index.html",
+      "sha256": "e2190cd897305a1cee1e946924afb089c37b9ef6f0301fc210d03aac58811d2c"
+    },
+    {
+      "path": "extension/icons/icon-128.png",
+      "sha256": "5033bf50f835ce1382c5037ca71ded4aa0b9a359dc21b077a2a7c5b1bfc60f03"
+    },
+    {
+      "path": "extension/icons/icon-16.png",
+      "sha256": "b43982f11c14ad731a86b93f40d2268a11da7ef070fde01646d88e16462784e4"
+    },
+    {
+      "path": "extension/icons/icon-32.png",
+      "sha256": "e3d06e094802daca64fbc14896a4b8e42113bd16f65e0a539af50df54839b9e7"
+    },
+    {
+      "path": "extension/icons/icon-48.png",
+      "sha256": "7dff9fb19e08deb21154bf242d83d72a414efdc7d67ce083d3e8c4a1d4435e76"
+    },
+    {
+      "path": "extension/manifest.json",
+      "sha256": "cff51488bc49e07352033e8f0da08b165edb09597a744c32482d84542164e102"
+    },
+    {
+      "path": "extension/popup/popup.html",
+      "sha256": "502f3842e2ded000ee0af6f4eddfb33dcc94c2b967d0eb3d43814a3ae70eaa0b"
+    },
+    {
+      "path": "extension/popup/popup.js",
+      "sha256": "7e11d7747568ca37d99e952d55793ed9e96cc636c1e15554d0a57eea617d23e3"
+    },
+    {
+      "path": "extension/runtime/spectra-runtime.js",
+      "sha256": "1df65e97a4a2f40b2b8c7667274e82134abbd026f3b6ea75c9253023ab109bd4"
+    },
+    {
+      "path": "extension/shared/classmatch.js",
+      "sha256": "2d8196a6fc9be37ffb141ef91875a3a7af14346ecdf420dafc5b3f617d76d862"
+    },
+    {
+      "path": "extension/shared/core.js",
+      "sha256": "9c2b93688f00c05ddd52b4dec69a29b5e9a00cfc0671b76adf8f22186905bba6"
+    },
+    {
+      "path": "extension/shared/package.js",
+      "sha256": "77ef36cff24b0f363044fdcb173998413d96ed27993b37db0a92d30b743e0bf2"
+    }
+  ],
+  "changes": [
+    "Bundled in the Rust application as a Spotify web-player compatibility mode.",
+    "Fork manifest name and stable public extension identifier.",
+    "Automatic update-server JavaScript injection disabled; user-enabled extensions remain supported.",
+    "Removed automatic first-install dashboard tabs; the Rust launcher opens the requested destination."
+  ]
+}
