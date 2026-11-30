@@ -1,0 +1,6 @@
+id = "focus"
+name = "Clean listening"
+version = "1.0.0"
+description = "Skip tracks marked explicit. Turn on for a clean listening session."
+script = "main.rhai"
+

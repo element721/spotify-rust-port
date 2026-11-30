@@ -1,0 +1,11 @@
+id = "nord"
+name = "Nord"
+version = "1.0.0"
+description = "An arctic blue palette for the native desktop."
+
+[theme]
+accent = "88c0d0"
+background = "242933"
+surface = "2e3440"
+text = "eceff4"
+

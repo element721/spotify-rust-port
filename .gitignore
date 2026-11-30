@@ -1,0 +1,7 @@
+/target/
+/.tools/
+*.log
+*.tmp
+*.bak
+.env
+/dist/

@@ -1,0 +1,50 @@
+[package]
+name = "spotify-rust-port"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A native Rust music desktop with Spotify Premium playback and sandboxed plugins"
+license = "MIT"
+repository = "https://github.com/element721/spotify-rust-port"
+
+[features]
+default = []
+screenshot = ["eframe/__screenshot"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+directories = "6"
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow", "x11", "wayland", "accesskit"] }
+egui_extras = { version = "0.31.1", features = ["image", "http"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+librespot = { version = "0.8.0", default-features = false, features = ["rodio-backend", "rustls-tls-native-roots"] }
+lofty = "0.22"
+open = "5"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
+rfd = "0.15"
+rhai = { version = "1.22", features = ["sync", "serde"] }
+rodio = { version = "0.20", default-features = false, features = ["symphonia-all"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "net", "macros"] }
+toml = "0.8"
+url = "2"
+walkdir = "2"
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
+
